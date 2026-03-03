@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="khalil gamer - منصة تسجيل دخول وإدارة الحسابات. سجل دخولك الآن والتمتع بخدماتنا.">
+    <meta name="keywords" content="khalil gamer, khalil, gamer, تسجيل دخول, حساب, منصة">
+    <meta name="author" content="khalil gamer">
+    <meta name="theme-color" content="#6366f1">
+    <meta property="og:title" content="khalil gamer - منصة تسجيل دخول">
+    <meta property="og:description" content="منصة toخليل قيمز للتسجيل والدخول والتمتع بالخدمات">
+    <meta property="og:type" content="website">
+    <link rel="canonical" href="https://khalilgamer.com/">
+    <link rel="stylesheet" href="styles.css"  />
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/index.min.js"></script>
+    <title>khalil gamer - Scribt Sign Up</title>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "khalil gamer",
+        "description": "منصة تسجيل دخول إدارة الحسابات",
+        "url": "https://khalilgamer.com",
+        "applicationCategory": "UtilityApplication"
+    }
+    </script>
+</head>
+<body style="background-image: url('assets/Pictures/—Pngtree—modern simple elegant dark blue_1454711.png');">
+    <header>
+        <nav class="navigation">
+            <ul>
+                <li><a href="#Buy ranks">buys shop</a></li>
+                <li><a href="#to support">Talk to moderators</a></li>
+                <li><a href="https://discord.gg/xSsXdjBB" target="_blank">discord</a></li>
+                <li><button id="headerSignupBtn" class="btn btn-primary">Sign Up</button></li>
+                <li><button id="headerLoginBtn" class="btn btn-primary">Login</button></li>
+                <li><button id="headerLogoutBtn" class="btn btn-secondary" onclick="handleLogout()" style="display:none;">Logout</button></li>
+            </ul>
+        </nav>
+    </header>
+    <div class="site-greeting">
+        <h1>مرحبا بك بموقعي <span class="highlight">khalil gemer</span></h1>
+    </div>
+
+    <main class="hero-section">
+        <div id="signupScreen" class="login-container">
+            <h1>Create Account</h1>
+            <p>Sign up with your details</p>
+            
+            <form class="login-form" onsubmit="handleSignup(event)">
+                <input type="text" id="signupName" placeholder="Full Name" required>
+                <input type="email" id="signupEmail" placeholder="Email" required>
+                <input type="password" id="signupPassword" placeholder="Password" required>
+                <button type="submit" class="btn btn-primary">Sign Up</button>
+            </form>
+            <p style="margin-top: 15px; text-align: center;">
+                Already have an account? <a href="login.html" style="color: #6366f1; text-decoration: underline;">Login here</a>
+            </p>
+        </div>
+
+
+        <div id="dashboardScreen" class="dashboard" style="display:none;">
+            <div class="dashboard-header">
+                <h2>Welcome, <span id="userEmail"></span></h2>
+                <button class="btn btn-secondary" onclick="logout()">Logout</button>
+            </div>
+
+            <div class="dashboard-content">
+                <div class="active-sessions">
+                    <h3>Your Active Sessions</h3>
+                    <div id="sessionsList" class="sessions-list"></div>
+                </div>
+                <div class="profile-section">
+                    <h3>Profile</h3>
+                    <img id="profilePic" src="" alt="Profile" style="max-width:100px; border-radius:50%; display:block; margin-bottom:10px;" />
+                    <button class="btn btn-secondary" id="editProfileBtn">Edit Profile</button>
+                    <div id="editProfileForm" style="display:none; margin-top:15px;">
+                        <label>Name: <input type="text" id="profileName"></label><br>
+                        <label>Password: <input type="password" id="profilePassword"></label><br>
+                        <label>Picture: <input type="file" id="profilePictureInput" accept="image/*"></label><br>
+                        <button class="btn btn-primary" id="saveProfileBtn">Save Changes</button>
+                    </div>
+                </div>
+
+                <div class="account-info">
+                    <h3>Account Information</h3>
+                    <p>Email: <strong id="displayEmail"></strong></p>
+                    <p>Name: <strong id="displayName"></strong></p>
+                    <p>Last Logged In: <strong id="lastLogin"></strong></p>
+                    <p>Account Created: <strong id="accountCreated"></strong></p>
+                    <p>Last Profile Update: <strong id="lastProfileUpdate">never</strong></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Initialize EmailJS
+        emailjs.init({
+            publicKey: 'pk_live_3k7h9m2n5q8x1w4b', // مفتاح عشوائي للتطوير
+            limitRate: {
+                throttle: 10000 // Throttle requests
+            }
+        });
+
+        // Initialize session management on page load
+        window.addEventListener('load', function() {
+            checkExistingSession();
+            generatePuzzle(); // prepare puzzle when page opens
+            
+            // Setup button handlers
+            document.getElementById('headerSignupBtn').addEventListener('click', function() {
+                document.getElementById('signupScreen').style.display = 'block';
+                document.getElementById('loginScreen').style.display = 'none';
+                generatePuzzle();
+            });
+            
+            document.getElementById('headerLoginBtn').addEventListener('click', function() {
+                window.location.href = 'login.html';
+            });
+        });
+
+        // Unique ID for browser/device
+        function getDeviceId() {
+            let deviceId = localStorage.getItem('deviceId');
+            if (!deviceId) {
+                deviceId = 'device_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+                localStorage.setItem('deviceId', deviceId);
+            }
+            return deviceId;
+        }
+
+        // Get device name
+        function getDeviceName() {
+            const ua = navigator.userAgent;
+            let browser = 'Unknown';
+            if (ua.indexOf('Firefox') > -1) browser = 'Firefox';
+            else if (ua.indexOf('Chrome') > -1) browser = 'Chrome';
+            else if (ua.indexOf('Safari') > -1) browser = 'Safari';
+            else if (ua.indexOf('Edge') > -1) browser = 'Edge';
+            
+            return browser + ' on ' + (navigator.platform || 'Unknown Device');
+        }
+
+        // Generate unique session token
+        function generateSessionToken() {
+            return 'session_' + Math.random().toString(36).substr(2, 20) + '_' + Date.now();
+        }
+
+        // Store user account
+        function storeUserAccount(email, password) {
+            let accounts = JSON.parse(localStorage.getItem('accounts')) || {};
+            // In real app, password should be hashed
+            accounts[email] = {
+                password: password,
+                created: new Date().toLocaleString(),
+                sessions: []
+            };
+            localStorage.setItem('accounts', JSON.stringify(accounts));
+        }
+
+        // Create new session
+        function createSession(email, rememberMe) {
+            let accounts = JSON.parse(localStorage.getItem('accounts')) || {};
+            const sessionToken = generateSessionToken();
+            const deviceId = getDeviceId();
+            const deviceName = getDeviceName();
+            
+            const session = {
+                token: sessionToken,
+                deviceId: deviceId,
+                deviceName: deviceName,
+                loginTime: new Date().toLocaleString(),
+                rememberMe: rememberMe
+            };
+
+            // Store current session
+            sessionStorage.setItem('currentSession', JSON.stringify(session));
+            
+            // Add to user's sessions
+            if (accounts[email]) {
+                accounts[email].sessions.push(session);
+                accounts[email].lastLogin = new Date().toLocaleString();
+                localStorage.setItem('accounts', JSON.stringify(accounts));
+            }
+
+            return session;
+        }
+
+        // Check if user has existing session
+        function checkExistingSession() {
+            const currentSession = sessionStorage.getItem('currentSession');
+            
+            if (currentSession) {
+                const session = JSON.parse(currentSession);
+                const accounts = JSON.parse(localStorage.getItem('accounts')) || {};
+                
+                // Find user by checking which account has this session
+                for (let email in accounts) {
+                    const sessionExists = accounts[email].sessions.some(s => s.token === session.token);
+                    if (sessionExists) {
+                        showDashboard(email);
+                        return;
+                    }
+                }
+            }
+
+            // Check for "Remember me" across browsers
+            const accounts = JSON.parse(localStorage.getItem('accounts')) || {};
+            const deviceId = getDeviceId();
+            
+            for (let email in accounts) {
+                const rememberSession = accounts[email].sessions.find(s => s.deviceId === deviceId && s.rememberMe);
+                if (rememberSession) {
+                    sessionStorage.setItem('currentSession', JSON.stringify(rememberSession));
+                    showDashboard(email);
+                    return;
+                }
+            }
+        }
+
+        // Show dashboard
+        function showDashboard(email) {
+            document.getElementById('signupScreen').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('dashboardScreen').style.display = 'block';
+            document.getElementById('headerSignupBtn').style.display = 'none';
+            document.getElementById('headerLoginBtn').style.display = 'none';
+            document.getElementById('headerLogoutBtn').style.display = 'block';
+            document.getElementById('userEmail').textContent = email;
+            document.getElementById('displayEmail').textContent = email;
+
+            const accounts = JSON.parse(localStorage.getItem('accounts')) || {};
+            const account = accounts[email];
+
+            if (account) {
+                document.getElementById('displayName').textContent = account.name;
+                document.getElementById('lastLogin').textContent = account.lastLogin;
+                document.getElementById('accountCreated').textContent = account.created;
+                document.getElementById('lastProfileUpdate').textContent = account.lastProfileUpdate || 'never';
+
+                // profile pic
+                if (account.picture) {
+                    document.getElementById('profilePic').src = account.picture;
+                } else {
+                    document.getElementById('profilePic').src = 'https://via.placeholder.com/100';
+                }
+
+                // Display all active sessions
+                const sessionsList = document.getElementById('sessionsList');
+                sessionsList.innerHTML = '';
+                account.sessions.forEach((session, index) => {
+                    const sessionEl = document.createElement('div');
+                    sessionEl.className = 'session-item';
+                    sessionEl.innerHTML = `
+                        <div class="session-info">
+                            <strong>${session.deviceName}</strong>
+                            <small>Logged in: ${session.loginTime}</small>
+                            ${session.rememberMe ? '<small class="badge">Remember Me Enabled</small>' : ''}
+                        </div>
+                    `;
+                    sessionsList.appendChild(sessionEl);
+                });
+            }
+        }
+
+        function generatePuzzle() {
+            // simple math question
+            const a = Math.floor(Math.random()*10)+1;
+            const b = Math.floor(Math.random()*10)+1;
+            window.currentPuzzleAnswer = (a + b).toString();
+            document.getElementById('puzzleQuestion').textContent = `ما هو ${a} + ${b} ؟`;
+            document.getElementById('puzzleAnswer').value = '';
+        }
+
+        function switchToSignup(event) {
+            event.preventDefault();
+            document.getElementById('signupScreen').style.display = 'block';
+            generatePuzzle();
+        }
+
+
+        function switchToLogin(event) {
+            event.preventDefault();
+            document.getElementById('signupScreen').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'block';
+        }
+
+        function handleSignup(event) {
+            console.log('handleSignup called');
+            event.preventDefault();
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.style.backgroundColor = '#aaa';
+            submitBtn.style.cursor = 'not-allowed';
+            
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            
+            let accounts = JSON.parse(localStorage.getItem('accounts')) || {};
+            
+            // Check if email already exists
+            if (accounts[email]) {
+                alert('✗ Email already registered. Please sign in or use a different email.');
+                submitBtn.disabled = false;
+                submitBtn.style.backgroundColor = '';
+                submitBtn.style.cursor = '';
+                return;
+            }
+            
+    // Store signup data temporarily (not really used now but kept for potential future)
+    sessionStorage.setItem('tempSignupName', name);
+    sessionStorage.setItem('tempSignupEmail', email);
+    sessionStorage.setItem('tempSignupPassword', password);
+    
+    // No email verification: create account immediately
+    accounts[email] = {
+        name: name,
+        email: email,
+        password: password,
+        created: new Date().toLocaleString(),
+        sessions: []
+    };
+    localStorage.setItem('accounts', JSON.stringify(accounts));
+    
+    // Create session for auto-login
+    createSession(email, true);
+    
+    alert('✓ تم إنشاء الحساب بنجاح! سيتم نقلك إلى صفحة جديدة.');
+    // redirect to blank page for now
+    window.location.href = 'welcome.html';
+        }        
+
+        // logout function
+        function handleLogout() {
+            sessionStorage.removeItem('currentSession');
+            document.getElementById('signupScreen').style.display = 'block';
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('dashboardScreen').style.display = 'none';
+            document.getElementById('headerSignupBtn').style.display = 'block';
+            document.getElementById('headerLoginBtn').style.display = 'block';
+            document.getElementById('headerLogoutBtn').style.display = 'none';
+            alert('تم تسجيل الخروج');
+        }
+
+
+
+        // profile editing
+        document.getElementById('editProfileBtn').addEventListener('click', function() {
+            document.getElementById('editProfileForm').style.display = 'block';
+            // prefill
+            const email = document.getElementById('displayEmail').textContent;
+            let accounts = JSON.parse(localStorage.getItem('accounts')) || {};
+            const acc = accounts[email];
+            document.getElementById('profileName').value = acc.name;
+        });
+
+        document.getElementById('profilePictureInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                document.getElementById('profilePic').src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('saveProfileBtn').addEventListener('click', function() {
+            const email = document.getElementById('displayEmail').textContent;
+            let accounts = JSON.parse(localStorage.getItem('accounts')) || {};
+            const acc = accounts[email];
+            if (!acc) return;
+            const now = new Date();
+            const lastUpdate = acc.lastProfileUpdate ? new Date(acc.lastProfileUpdate) : null;
+            if (lastUpdate && (now - lastUpdate) < 15*24*60*60*1000) {
+                alert('✗ يمكنك تحديث البيانات مرة كل 15 يوم.');
+                return;
+            }
+            const newName = document.getElementById('profileName').value.trim();
+            const newPass = document.getElementById('profilePassword').value;
+            if (newName) acc.name = newName;
+            if (newPass) acc.password = newPass;
+            const picSrc = document.getElementById('profilePic').src;
+            if (picSrc) acc.picture = picSrc;
+            acc.lastProfileUpdate = now.toLocaleString();
+            accounts[email] = acc;
+            localStorage.setItem('accounts', JSON.stringify(accounts));
+            document.getElementById('lastProfileUpdate').textContent = acc.lastProfileUpdate;
+            document.getElementById('displayName').textContent = acc.name;
+            alert('✓ تم تحديث ملفك الشخصي بنجاح.');
+            document.getElementById('profilePassword').value = '';
+            document.getElementById('editProfileForm').style.display = 'none';
+        });
+    </script>
+</body>
+</html>

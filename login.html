@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="khalilgemar - منصة تسجيل دخول وإدارة الحسابات. سجل دخولك الآن والتمتع بخدماتنا.">
+    <meta name="keywords" content="khalilgemar, khalil, gemar, تسجيل دخول, حساب, منصة">
+    <meta name="author" content="khalilgemar">
+    <meta name="theme-color" content="#6366f1">
+    <meta property="og:title" content="khalilgemar - منصة تسجيل دخول">
+    <meta property="og:description" content="منصة khalilgemar للتسجيل والدخول والتمتع بالخدمات">
+    <meta property="og:type" content="website">
+    <link rel="canonical" href="https://khalilgemar.com/">
+    <link rel="stylesheet" href="styles.css"  />
+    <title>khalilgemar - Login</title>
+    <style>
+        .profile-menu {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+        }
+        
+        .rtl .profile-menu {
+            right: 20px;
+            left: auto;
+        }
+        
+        .ltr .profile-menu {
+            left: 20px;
+            right: auto;
+        }
+        
+        .search-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 50px;
+            gap: 0;
+        }
+        
+        .search-container input[type="text"] {
+            padding: 12px 16px;
+            width: 300px;
+            border: 2px solid #6366f1;
+            border-radius: 8px 0 0 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+        
+        .search-container input[type="text"]:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        .search-container button {
+            padding: 12px 20px;
+            background-color: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+        
+        .search-container button:hover {
+            background-color: #4f46e5;
+        }
+        
+        .profile-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #6366f1;
+            transition: transform 0.3s ease;
+            object-fit: cover;
+        }
+        
+        .profile-pic:hover {
+            transform: scale(1.1);
+        }
+        
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 50px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 1000;
+            min-width: 200px;
+        }
+        
+        .rtl .dropdown-menu {
+            right: 0;
+            left: auto;
+        }
+        
+        .ltr .dropdown-menu {
+            left: 0;
+            right: auto;
+        }
+        
+        .dropdown-menu.show {
+            display: block;
+        }
+        
+        .dropdown-menu a, .dropdown-menu button {
+            display: block;
+            padding: 12px 16px;
+            color: #333;
+            text-decoration: none;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .dropdown-menu a:hover, .dropdown-menu button:hover {
+            background: #f0f0f0;
+        }
+        
+        .dropdown-menu button {
+            color: #e74c3c;
+        }
+        
+        .rtl {
+            direction: rtl;
+            text-align: right;
+        }
+        
+        .ltr {
+            direction: ltr;
+            text-align: left;
+        }
+        
+        .menu-toggle {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background-color: #6366f1;
+            color: white;
+            border: none;
+            padding: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        .menu-toggle span {
+            display: block;
+            width: 20px;
+            height: 2px;
+            background-color: white;
+            margin-bottom: 5px;
+        }
+        
+        .side-menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+        }
+        
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: -250px;
+            width: 250px;
+            height: 100%;
+            background-color: white;
+            z-index: 1001;
+            transition: left 0.3s ease;
+        }
+        
+        .side-menu.show {
+            left: 0;
+        }
+        
+        .side-menu-header {
+            padding: 20px;
+            background-color: #6366f1;
+            color: white;
+        }
+        
+        .side-menu-section {
+            padding: 20px;
+        }
+        
+        .side-menu-item {
+            display: block;
+            padding: 10px;
+            color: #333;
+            text-decoration: none;
+            border-bottom: 1px solid #ccc;
+        }
+        
+        .side-menu-item i {
+            margin-right: 10px;
+        }
+        
+        .side-menu-divider {
+            height: 1px;
+            background-color: #ccc;
+            margin: 20px 0;
+        }
+        
+        .side-menu-footer {
+            padding: 20px;
+            background-color: #f0f0f0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Professional Menu Button -->
+    <button class="menu-toggle" id="menuToggle" onclick="toggleSideMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Professional Side Menu -->
+    <div class="side-menu-overlay" id="sideMenuOverlay" onclick="closeSideMenu()"></div>
+    <div class="side-menu" id="sideMenu">
+        <div class="side-menu-header">
+            <h2>khalilgemar</h2>
+        </div>
+        
+        <div class="side-menu-section">
+            <h3>الرئيسية</h3>
+            <a href="khalilgemar.html" class="side-menu-item">
+                <i>🏠</i>
+                <span>الرئيسية</span>
+            </a>
+            <a href="login.html" class="side-menu-item">
+                <i>🔐</i>
+                <span>تسجيل الدخول</span>
+            </a>
+        </div>
+        
+        <div class="side-menu-section">
+            <h3>الخدمات</h3>
+            <a href="#Buy ranks" class="side-menu-item">
+                <i>🛒</i>
+                <span>buys shop</span>
+            </a>
+            <a href="#to support" class="side-menu-item">
+                <i>💬</i>
+                <span>Talk to moderators</span>
+            </a>
+            <a href="https://discord.gg/xSsXdjBB" target="_blank" class="side-menu-item">
+                <i>🎮</i>
+                <span>discord</span>
+            </a>
+        </div>
+        
+        <div class="side-menu-section">
+            <h3>الحساب</h3>
+            <a href="#" class="side-menu-item" onclick="openSettings(event)">
+                <i>⚙️</i>
+                <span>الإعدادات</span>
+            </a>
+            <a href="#" class="side-menu-item" onclick="viewProfile(event)">
+                <i>👤</i>
+                <span>الملف الشخصي</span>
+            </a>
+            <a href="#" class="side-menu-item" onclick="handleLogout()">
+                <i>🚪</i>
+                <span>تسجيل الخروج</span>
+            </a>
+        </div>
+        
+        <div class="side-menu-divider"></div>
+        
+        <div class="side-menu-footer">
+            <p>© 2024 khalilgemar</p>
+            <p>جميع الحقوق محفوظة</p>
+        </div>
+    </div>
+
+    <header class="main-header">
+        <div class="container">
+            <div class="logo">
+                <h1>khalilgemar</h1>
+                <p>منصة التسجيل والدخول</p>
+            </div>
+            <nav class="navigation">
+                <ul>
+                    <li><a href="khalilgemar.html">الرئيسية</a></li>
+                    <li><a href="#Buy ranks">buys shop</a></li>
+                    <li><a href="#to support">Talk to moderators</a></li>
+                    <li><a href="https://discord.gg/xSsXdjBB" target="_blank">discord</a></li>
+                    <li id="headerLinks"><a href="khalilgemar.html" class="btn btn-secondary">Back to Sign Up</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    <div class="site-greeting">
+        <h1></h1>
+    </div>
+
+    <main class="hero-section">
+        <div id="loginForm" class="login-container">
+            <h1>Login</h1>
+            <p>Sign in with your email and password</p>
+            
+            <form class="login-form" onsubmit="handleLogin(event)">
+                <input type="email" id="loginEmail" placeholder="Email" required>
+                <input type="password" id="loginPassword" placeholder="Password" required>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            <p style="margin-top: 15px; text-align: center;">
+                Don't have an account? <a href="khalilgemar.html" style="color: #6366f1; text-decoration: underline;">Sign up here</a>
+            </p>
+        </div>
+        
+        <div id="dashboardContainer" class="dashboard-container">
+            <div class="dashboard-header">
+                <div class="user-info" style="display: none;">
+                    <h2 id="displayName" style="cursor: pointer;" onclick="toggleDropdownMenu()">مرحبا</h2>
+                    <p class="user-email" id="displayEmail"></p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Search bar - only visible when logged in -->
+        <div id="searchSection" style="display: none;">
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="ابحث هنا...">
+                <button id="searchButton" onclick="performSearch()">بحث</button>
+            </div>
+        </div>
+        
+        <!-- Profile menu moved outside dashboard -->
+        <div class="profile-menu">
+            <img id="profilePic" class="profile-pic" src="" alt="Profile" title="قائمة الخيارات">
+            <div id="dropdownMenu" class="dropdown-menu">
+                <a href="#" onclick="openSettings(event)">⚙️</a>
+                <a href="#" onclick="viewProfile(event)">👤</a>
+                <button onclick="handleLogout()">🚪</button>
+            </div>
+        </div>
+        
+        <!-- Settings, Profile, and other containers would go here -->
+    </main>
+
+    <script>
+        let currentLanguage = 'ar';
+        
+        // Translation system
+        const translations = {
+            ar: {
+                direction: 'rtl',
+                title: 'مرحبا بك بموقعي khalilgemar',
+                highlight: 'khalilgemar',
+                loginTitle: 'Login',
+                loginSubtitle: 'سجل دخولك بالبريد الإلكتروني وكلمة المرور',
+                emailPlaceholder: 'البريد الإلكتروني',
+                passwordPlaceholder: 'كلمة المرور',
+                loginButton: 'دخول',
+                noAccount: 'ليس لديك حساب؟',
+                signUpHere: 'سجل هنا',
+                welcome: 'مرحبا',
+                settings: '⚙️ الإعدادات',
+                myAccount: '👤 حسابي',
+                logout: '🚪 تسجيل الخروج',
+                languageTitle: '🌐 اختر اللغة',
+                changeProfilePic: '📷 تغيير صورة البروفيل',
+                chooseFromFolder: 'اختر من المجلد',
+                savePicture: 'حفظ الصورة',
+                changePassword: '🔐 تغيير كلمة المرور',
+                currentPassword: 'كلمة المرور الحالية',
+                newPassword: 'كلمة المرور الجديدة',
+                confirmPassword: 'تأكيد كلمة المرور الجديدة',
+                changePasswordBtn: 'تغيير كلمة المرور',
+                changePersonalData: '👤 تغيير البيانات الشخصية',
+                name: 'الاسم',
+                newName: 'الاسم الجديد',
+                updateData: 'تحديث البيانات',
+                logoutBtn: 'تسجيل الخروج',
+                back: '← العودة',
+                accountTitle: '👤 حسابي',
+                profileName: 'الاسم:',
+                profileEmail: 'البريد الإلكتروني:',
+                registrationDate: 'تاريخ التسجيل:',
+                lastLogin: 'آخر دخول:',
+                lastUpdate: 'آخر تحديث للبيانات:',
+                buysShop: 'buys shop',
+                talkToModerators: 'Talk to moderators',
+                discord: 'discord',
+                backToSignUp: 'Back to Sign Up'
+            },
+            en: {
+                direction: 'ltr',
+                title: 'Welcome to my website khalilgemar',
+                highlight: 'khalilgemar',
+                loginTitle: 'Login',
+                loginSubtitle: 'Sign in with your email and password',
+                emailPlaceholder: 'Email',
+                passwordPlaceholder: 'Password',
+                loginButton: 'Login',
+                noAccount: "Don't have an account?",
+                signUpHere: 'Sign up here',
+                welcome: 'Welcome',
+                settings: '⚙️ Settings',
+                myAccount: '👤 My Account',
+                logout: '🚪 Logout',
+                languageTitle: '🌐 Choose Language',
+                changeProfilePic: '📷 Change Profile Picture',
+                chooseFromFolder: 'Choose from Folder',
+                savePicture: 'Save Picture',
+                changePassword: '🔐 Change Password',
+                currentPassword: 'Current Password',
+                newPassword: 'New Password',
+                confirmPassword: 'Confirm New Password',
+                changePasswordBtn: 'Change Password',
+                changePersonalData: '👤 Change Personal Data',
+                name: 'Name',
+                newName: 'New Name',
+                updateData: 'Update Data',
+                logoutBtn: 'Logout',
+                back: '← Back',
+                accountTitle: '👤 My Account',
+                profileName: 'Name:',
+                profileEmail: 'Email:',
+                registrationDate: 'Registration Date:',
+                lastLogin: 'Last Login:',
+                lastUpdate: 'Last Profile Update:',
+                buysShop: 'buys shop',
+                talkToModerators: 'Talk to moderators',
+                discord: 'discord',
+                backToSignUp: 'Back to Sign Up'
+            },
+            fr: {
+                direction: 'ltr',
+                title: 'Bienvenue sur mon site web khalilgemar',
+                highlight: 'khalilgemar',
+                loginTitle: 'Connexion',
+                loginSubtitle: 'Connectez-vous avec votre email et mot de passe',
+                emailPlaceholder: 'Email',
+                passwordPlaceholder: 'Mot de passe',
+                loginButton: 'Connexion',
+                noAccount: "Vous n'avez pas de compte?",
+                signUpHere: 'Inscrivez-vous ici',
+                welcome: 'Bienvenue',
+                settings: '⚙️ Paramètres',
+                myAccount: '👤 Mon Compte',
+                logout: '🚪 Déconnexion',
+                languageTitle: '🌐 Choisir la Langue',
+                changeProfilePic: '📷 Changer la Photo de Profil',
+                chooseFromFolder: 'Choisir du Dossier',
+                savePicture: 'Enregistrer la Photo',
+                changePassword: '🔐 Changer le Mot de Passe',
+                currentPassword: 'Mot de Passe Actuel',
+                newPassword: 'Nouveau Mot de Passe',
+                confirmPassword: 'Confirmer le Nouveau Mot de Passe',
+                changePasswordBtn: 'Changer le Mot de Passe',
+                changePersonalData: '👤 Changer les Données Personnelles',
+                name: 'Nom',
+                newName: 'Nouveau Nom',
+                updateData: 'Mettre à Jour les Données',
+                logoutBtn: 'Déconnexion',
+                back: '← Retour',
+                accountTitle: '👤 Mon Compte',
+                profileName: 'Nom:',
+                profileEmail: 'Email:',
+                registrationDate: 'Date d\'inscription:',
+                lastLogin: 'Dernière Connexion:',
+                lastUpdate: 'Dernière Mise à Jour du Profil:',
+                buysShop: 'buys shop',
+                talkToModerators: 'Talk to moderators',
+                discord: 'discord',
+                backToSignUp: 'Back to Sign Up'
+            }
+        };
+
+        // Basic functions
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Simple login logic
+            const accounts = JSON.parse(localStorage.getItem('accounts')) || {};
+            if (accounts[email] && accounts[email].password === password) {
+                showDashboard(email);
+            } else {
+                alert('بيانات الدخول غير صحيحة');
+            }
+        }
+
+        function showDashboard(email) {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('dashboardContainer').style.display = 'block';
+            
+            const accounts = JSON.parse(localStorage.getItem('accounts')) || {};
+            const account = accounts[email];
+            
+            if (account) {
+                const greeting = currentLanguage === 'ar' ? '👋 مرحبا' : 
+                               currentLanguage === 'en' ? '👋 Welcome' : 
+                               '👋 Bienvenue';
+                document.getElementById('displayName').textContent = greeting + ' ' + (account.name || email.split('@')[0]);
+                document.getElementById('displayEmail').textContent = email;
+                
+                const profileMenu = document.querySelector('.profile-menu');
+                if (profileMenu) {
+                    profileMenu.style.display = 'block';
+                }
+                
+                const searchSection = document.getElementById('searchSection');
+                if (searchSection) {
+                    searchSection.style.display = 'block';
+                }
+            }
+            
+            document.getElementById('headerLinks').innerHTML = '';
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem('currentSession');
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('dashboardContainer').style.display = 'none';
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('headerLinks').innerHTML = '<a href="khalilgemar.html" class="btn btn-secondary">Back to Sign Up</a>';
+            
+            const searchSection = document.getElementById('searchSection');
+            if (searchSection) {
+                searchSection.style.display = 'none';
+            }
+            
+            const profileMenu = document.querySelector('.profile-menu');
+            if (profileMenu) {
+                profileMenu.style.display = 'none';
+            }
+            
+            showLogoutMessage();
+        }
+        
+        function showLogoutMessage() {
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 9999;
+                animation: fadeIn 0.5s ease-in;
+            `;
+            
+            const messageBox = document.createElement('div');
+            messageBox.style.cssText = `
+                background: white;
+                padding: 30px 50px;
+                border-radius: 15px;
+                text-align: center;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                animation: slideUp 0.5s ease-out;
+            `;
+            
+            messageBox.innerHTML = `
+                <h2 style="color: #6366f1; margin: 0 0 20px 0;">✅ تم إنشاء الحساب بنجاح!</h2>
+                <p style="font-size: 18px; margin: 0; color: #333;">انتظر <span id="countdown">5</span> ثواني...</p>
+            `;
+            
+            overlay.appendChild(messageBox);
+            document.body.appendChild(overlay);
+            
+            let seconds = 5;
+            const countdownElement = document.getElementById('countdown');
+            
+            const timer = setInterval(() => {
+                seconds--;
+                if (countdownElement) {
+                    countdownElement.textContent = seconds;
+                }
+                
+                if (seconds <= 0) {
+                    clearInterval(timer);
+                    document.body.removeChild(overlay);
+                }
+            }, 1000);
+        }
+
+        function toggleDropdownMenu() {
+            const menu = document.getElementById('dropdownMenu');
+            menu.classList.toggle('show');
+        }
+
+        function performSearch() {
+            const searchTerm = document.getElementById('searchInput').value.trim();
+            if (!searchTerm) {
+                alert(currentLanguage === 'ar' ? 'الرجاء إدخال كلمة للبحث' : 
+                       currentLanguage === 'en' ? 'Please enter a search term' : 
+                       'Veuillez entrer un terme de recherche');
+                return;
+            }
+            
+            const message = currentLanguage === 'ar' ? 'جاري البحث عن: ' + searchTerm :
+                           currentLanguage === 'en' ? 'Searching for: ' + searchTerm :
+                           'Recherche de: ' + searchTerm;
+            
+            alert(message);
+        }
+
+        // Side Menu Functions
+        function toggleSideMenu() {
+            const menu = document.getElementById('sideMenu');
+            const overlay = document.getElementById('sideMenuOverlay');
+            const toggle = document.getElementById('menuToggle');
+            
+            menu.classList.toggle('active');
+            overlay.classList.toggle('active');
+            toggle.classList.toggle('active');
+        }
+        
+        function closeSideMenu() {
+            const menu = document.getElementById('sideMenu');
+            const overlay = document.getElementById('sideMenuOverlay');
+            const toggle = document.getElementById('menuToggle');
+            
+            menu.classList.remove('active');
+            overlay.classList.remove('active');
+            toggle.classList.remove('active');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedLanguage = localStorage.getItem('userLanguage') || 'ar';
+            currentLanguage = savedLanguage;
+            document.body.className = savedLanguage === 'ar' ? 'rtl' : 'ltr';
+            document.body.dir = translations[savedLanguage].direction;
+        });
+    </script>
+</body>
+</html>

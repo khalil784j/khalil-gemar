@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Allow: /index.html
+Allow: /login.html
+Allow: /welcome.html
+Disallow: /admin/
+Disallow: *.json$
+
+Sitemap: https://khalilgamer.com/sitemap.xml

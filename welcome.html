@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>Welcome</title>
+</head>
+<body style="background-image: url('assets/Pictures/—Pngtree—modern simple elegant dark blue_1454711.png');">
+    <header>
+        <nav class="navigation">
+            <ul>
+                <li><a href="#Buy ranks">buys shop</a></li>
+                <li><a href="#to support">Talk to moderators</a></li>
+                <li><a href="https://discord.gg/xSsXdjBB" target="_blank">discord</a></li>
+                <li><button id="headerSignupBtn" class="btn btn-primary" onclick="goToSignup()">Sign Up</button></li>
+                <li><button id="headerLogoutBtn" class="btn btn-secondary" onclick="handleLogout()">Logout</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div id="dashboardScreen" class="dashboard">
+        <div class="dashboard-header">
+            <h2>Welcome, <span id="userEmail"></span></h2>
+        </div>
+
+        <div class="dashboard-content">
+            <div class="active-sessions">
+                <h3>Your Active Sessions</h3>
+                <div id="sessionsList" class="sessions-list"></div>
+            </div>
+            <div class="profile-section">
+                <h3>Profile</h3>
+                <img id="profilePic" src="" alt="Profile" style="max-width:100px; border-radius:50%; display:block; margin-bottom:10px;" />
+                <button class="btn btn-secondary" id="editProfileBtn">Edit Profile</button>
+                <div id="editProfileForm" style="display:none; margin-top:15px;">
+                    <label>Name: <input type="text" id="profileName"></label><br>
+                    <label>Password: <input type="password" id="profilePassword"></label><br>
+                    <label>Picture: <input type="file" id="profilePictureInput" accept="image/*"></label><br>
+                    <button class="btn btn-primary" id="saveProfileBtn">Save Changes</button>
+                </div>
+            </div>
+
+            <div class="account-info">
+                <h3>Account Information</h3>
+                <p>Email: <strong id="displayEmail"></strong></p>
+                <p>Name: <strong id="displayName"></strong></p>
+                <p>Last Logged In: <strong id="lastLogin"></strong></p>
+                <p>Account Created: <strong id="accountCreated"></strong></p>
+                <p>Last Profile Update: <strong id="lastProfileUpdate">never</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        window.addEventListener('load', function() {
+            const accounts = JSON.parse(localStorage.getItem('accounts')) || {};
+            let userEmail = null;
+            
+            // Find logged in user
+            const currentSession = sessionStorage.getItem('currentSession');
+            if (currentSession) {
+                const session = JSON.parse(currentSession);
+                for (let email in accounts) {
+                    const sessionExists = accounts[email].sessions.some(s => s.token === session.token);
+                    if (sessionExists) {
+                        userEmail = email;
+                        break;
+                    }
+                }
+            }
+            
+            if (!userEmail) {
+                alert('Please sign up or log in first');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            displayUserProfile(userEmail);
+        });
+
+        function displayUserProfile(email) {
+            document.getElementById('userEmail').textContent = email;
+            document.getElementById('displayEmail').textContent = email;
+
+            const accounts = JSON.parse(localStorage.getItem('accounts')) || {};
+            const account = accounts[email];
+
+            if (account) {
+                document.getElementById('displayName').textContent = account.name;
+                document.getElementById('lastLogin').textContent = account.lastLogin || 'Now';
+                document.getElementById('accountCreated').textContent = account.created;
+                document.getElementById('lastProfileUpdate').textContent = account.lastProfileUpdate || 'never';
+
+                if (account.picture) {
+                    document.getElementById('profilePic').src = account.picture;
+                } else {
+                    document.getElementById('profilePic').src = 'https://via.placeholder.com/100';
+                }
+
+                const sessionsList = document.getElementById('sessionsList');
+                sessionsList.innerHTML = '';
+                if (account.sessions) {
+                    account.sessions.forEach((session, index) => {
+                        const sessionEl = document.createElement('div');
+                        sessionEl.className = 'session-item';
+                        sessionEl.innerHTML = `
+                            <div class="session-info">
+                                <strong>${session.deviceName}</strong>
+                                <small>Logged in: ${session.loginTime}</small>
+                                ${session.rememberMe ? '<small class="badge">Remember Me Enabled</small>' : ''}
+                            </div>
+                        `;
+                        sessionsList.appendChild(sessionEl);
+                    });
+                }
+            }
+        }
+
+        // Edit profile
+        document.getElementById('editProfileBtn').addEventListener('click', function() {
+            document.getElementById('editProfileForm').style.display = 'block';
+            const email = document.getElementById('displayEmail').textContent;
+            const accounts = JSON.parse(localStorage.getItem('accounts')) || {};
+            const acc = accounts[email];
+            document.getElementById('profileName').value = acc.name;
+        });
+
+        document.getElementById('profilePictureInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                document.getElementById('profilePic').src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('saveProfileBtn').addEventListener('click', function() {
+            const email = document.getElementById('displayEmail').textContent;
+            const accounts = JSON.parse(localStorage.getItem('accounts')) || {};
+            const acc = accounts[email];
+            if (!acc) return;
+            
+            const now = new Date();
+            const lastUpdate = acc.lastProfileUpdate ? new Date(acc.lastProfileUpdate) : null;
+            if (lastUpdate && (now - lastUpdate) < 15*24*60*60*1000) {
+                alert('✗ يمكنك تحديث البيانات مرة كل 15 يوم.');
+                return;
+            }
+            
+            const newName = document.getElementById('profileName').value.trim();
+            const newPass = document.getElementById('profilePassword').value;
+            if (newName) acc.name = newName;
+            if (newPass) acc.password = newPass;
+            const picSrc = document.getElementById('profilePic').src;
+            if (picSrc) acc.picture = picSrc;
+            acc.lastProfileUpdate = now.toLocaleString();
+            accounts[email] = acc;
+            localStorage.setItem('accounts', JSON.stringify(accounts));
+            document.getElementById('lastProfileUpdate').textContent = acc.lastProfileUpdate;
+            document.getElementById('displayName').textContent = acc.name;
+            alert('✓ تم تحديث ملفك الشخصي بنجاح.');
+            document.getElementById('profilePassword').value = '';
+            document.getElementById('editProfileForm').style.display = 'none';
+        });
+
+        function handleLogout() {
+            sessionStorage.removeItem('currentSession');
+            alert('تم تسجيل الخروج');
+            window.location.href = 'index.html';
+        }
+
+        function goToSignup() {
+            window.location.href = 'index.html?action=signup';
+        }
+
+        function goToLogin() {
+            window.location.href = 'index.html?action=login';
+        }
+    </script>
+</body>
+</html>
